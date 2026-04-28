@@ -91,12 +91,7 @@ function handleSubmit() {
           </Transition>
 
           <!-- 核心：只需传入 spec.form，表单自动渲染 -->
-          <SpecForm
-            :fields="demoSpec.form"
-            :errors="errors"
-            v-model="formData"
-            @submit="handleSubmit"
-          />
+          <SpecForm :fields="demoSpec.form" :errors="errors" v-model="formData" @submit="handleSubmit" />
         </div>
       </section>
 
@@ -117,14 +112,14 @@ export const spec = {
       label: "{{ f.label }}",
       type: "{{ f.type }}"{{ f.required ? ',\n      required: true' : '' }} },
 </template>
-  ],
+],
 
-  table: [
+table: [
 <template v-for="c in demoSpec.table" :key="c.field">
     { field: "{{ c.field }}",
       label: "{{ c.label }}" },
 </template>
-  ]
+]
 }</code></pre>
         </div>
       </aside>

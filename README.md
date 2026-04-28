@@ -1,152 +1,166 @@
-# ai-form-demo
+# AI Form Demo - 配置驱动表单引擎 (第二周演进)
 
-> **用配置生成前端页面的最小可行 Demo**
+> **从“能跑的 Demo”到“结构化的引擎架构”**
 >
-> 你只需要写一份「描述」，表单和表格就自动渲染出来——不需要手写重复的 template。
+> 这是一个基于 Vue 3 + TypeScript + Element Plus 的动态渲染引擎。
+> **核心理念**：用一份 JSON 描述文件（Spec），自动驱动出复杂的表单和表格，彻底告别重复手写 `<el-form-item>` 的日子。
 
 ---
 
-## 为什么做这个？
+## 🎯 为什么需要引擎化？
 
-前端开发中有一类工作高度重复：
+前端开发中，表单和表格占据了大量的开发时间，且代码高度重复。
 
+**传统的开发模式（体力劳动）：**
 ```vue
-<!-- 每个项目都在重复写这些 -->
+<!-- 每次加新页面，都要重写一堆类似的模板 -->
 <el-form-item label="姓名">
   <el-input v-model="form.name" />
 </el-form-item>
 <el-form-item label="年龄">
   <el-input-number v-model="form.age" />
 </el-form-item>
-<!-- ... 还有 20 个字段 -->
 ```
 
-字段越多、项目越多，就一直在复制粘贴。**这个项目的目标是用「配置」替代这些重复代码**。
+**本引擎的开发模式（脑力劳动）：**
+```ts
+// 你只需要维护一份配置
+export const spec = {
+  form: [
+    { type: 'input', label: '姓名', model: 'name' },
+    { type: 'number', label: '年龄', model: 'age' },
+  ]
+}
+```
+引擎会自动将配置解析并挂载为完整的 Element Plus 组件。
 
 ---
 
-## 核心思想：Spec 驱动
+## 🏗️ 核心架构：组件映射机制 (Component Map)
 
-只需在 `src/core/spec.ts` 里写一份配置（Spec），页面就自动生成：
+本项目在第二周完成了架构的脱胎换骨，其核心是**组件映射机制**。
+
+**我们不再使用臃肿的 `v-if / v-else` 来判断渲染哪个组件：**
 
 ```ts
-export const demoSpec = {
-  title: '员工信息管理',
+// src/config/componentMap.ts
+import InputField from '@/components/form/fields/InputField.vue'
+import NumberField from '@/components/form/fields/NumberField.vue'
+import SelectField from '@/components/form/fields/SelectField.vue'
 
-  // 描述表单有哪些字段
-  form: [
-    { field: 'name',   label: '姓名', type: 'input',  required: true },
-    { field: 'age',    label: '年龄', type: 'number', min: 18, max: 65 },
-    { field: 'dept',   label: '部门', type: 'select', options: [...] },
-    { field: 'remark', label: '备注', type: 'textarea' },
-  ],
-
-  // 描述表格有哪些列
-  table: [
-    { field: 'name', label: '姓名', width: 120 },
-    { field: 'age',  label: '年龄', width: 80, align: 'center' },
-    { field: 'dept', label: '部门' },
-  ],
+// 核心机制：把“字符串类型”映射为“真实的 Vue 组件”
+export const componentMap = {
+  input: InputField,
+  number: NumberField,
+  select: SelectField
 }
 ```
 
-**改这个文件 → 表单和表格自动跟着变，不需要碰其他任何文件。**
-
----
-
-## 快速上手
-
-```bash
-# 安装依赖
-npm install
-
-# 启动开发服务器
-npm run dev
-```
-
-打开 http://localhost:5173 即可看到 Demo 页面。
-
----
-
-## 项目结构
-
-```
-src/
-├─ core/
-│   ├─ types.ts       # Spec 的 TypeScript 类型定义（FieldType、FormField、TableColumn...）
-│   ├─ spec.ts        # ⭐ 配置入口，改这里页面就变
-│   └─ validator.ts   # 校验引擎（必填、number 范围等）
-│
-├─ components/
-│   ├─ SpecForm.vue   # 读取 spec.form，自动渲染表单
-│   └─ SpecTable.vue  # 读取 spec.table，自动渲染表格
-│
-├─ pages/
-│   └─ DemoPage.vue   # 主页面，把三者串起来
-│
-└─ style.css          # 全局设计系统（CSS Variables + 深色模式）
-```
-
----
-
-## 当前支持的字段类型
-
-| type | 说明 | 额外配置 |
-|------|------|---------|
-| `input` | 单行文本输入 | `placeholder` |
-| `number` | 数字输入 | `min` / `max` / `placeholder` |
-| `select` | 下拉选择 | `options: [{ label, value }]` |
-| `date` | 日期选择 | — |
-| `textarea` | 多行文本 | `rows` / `placeholder` |
-
-所有类型均支持 `required: true` 必填校验。
-
----
-
-## 怎么扩展（以新增"手机号"类型为例）
-
-**第一步**：在 `src/core/types.ts` 的 `FieldType` 联合类型中加入新值：
-
-```ts
-export type FieldType = 'input' | 'number' | 'select' | 'date' | 'textarea' | 'phone'
-```
-
-**第二步**：在 `src/components/SpecForm.vue` 中加一个 `v-else-if` 分支：
-
+而在渲染器 (`FormRenderer.vue`) 中，通过 `<component :is="...">` 动态挂载：
 ```vue
-<input
-  v-else-if="field.type === 'phone'"
-  class="input"
-  type="tel"
-  pattern="[0-9]{11}"
-  ...
+<component
+  :is="resolveComponent(item.type)"
+  v-bind="item"
+  v-model="model[item.model]"
 />
 ```
 
-**第三步**：在 `spec.ts` 里直接用：
-
-```ts
-{ field: 'phone', label: '手机号', type: 'phone', required: true }
-```
-
-完成。
+> 💡 **设计意义**：
+> 以后你需要支持新的组件（比如日期选择器），**主渲染逻辑完全不用改**。只需要建一个 `DateField.vue`，并在 `componentMap` 里注册一行即可。符合开闭原则（对扩展开放，对修改封闭）。
 
 ---
 
-## 路线图
+## 📂 项目结构
+
+结构清晰分层，职责明确：
+
+```
+src/
+├─ config/
+│  └─ componentMap.ts       # ⚙️ 核心映射表：类型 -> 组件
+├─ core/
+│  ├─ parser.ts             # 解析器：负责读取并标准化 Spec
+│  └─ renderer.ts           # 调度器：提供 resolveComponent 方法
+│
+├─ components/
+│  ├─ form/
+│  │  ├─ FormRenderer.vue   # 表单整体渲染器（容器）
+│  │  └─ fields/            # 具体的表单控件（独立文件）
+│  │     ├─ InputField.vue
+│  │     ├─ NumberField.vue
+│  │     └─ SelectField.vue
+│  └─ table/
+│     └─ TableRenderer.vue  # 表格整体渲染器
+│
+├─ spec/
+│  └─ demoSpec.ts           # 📝 页面描述配置
+└─ pages/
+   └─ Demo.vue              # 视图层：将配置与渲染器组合
+```
+
+---
+
+## 🚀 快速上手
+
+```bash
+# 1. 安装依赖（已包含 Element Plus）
+npm install
+
+# 2. 启动开发服务器
+npm run dev
+```
+
+打开 `http://localhost:5173` 即可查看由 Spec 自动生成的表单与表格。
+
+---
+
+## 扩展指南：如何新增一个“开关 (Switch)”组件？
+
+借助目前的架构，新增组件极其简单：
+
+1. **新建组件** `src/components/form/fields/SwitchField.vue`：
+   ```vue
+   <script setup lang="ts">
+   defineProps({ label: String, modelValue: Boolean })
+   defineEmits(['update:modelValue'])
+   </script>
+   <template>
+     <el-form-item :label="label">
+       <el-switch :model-value="modelValue" @update:modelValue="$emit('update:modelValue', $event)" />
+     </el-form-item>
+   </template>
+   ```
+2. **注册组件** 修改 `src/config/componentMap.ts`：
+   ```ts
+   import SwitchField from '@/components/form/fields/SwitchField.vue'
+   export const componentMap = {
+     // ...
+     switch: SwitchField
+   }
+   ```
+3. **在配置中使用** 修改 `src/spec/demoSpec.ts`：
+   ```ts
+   { type: 'switch', label: '是否启用', model: 'enabled' }
+   ```
+
+**完成！页面上就会自动渲染出开关组件，且数据绑定自动生效。**
+
+---
+
+## 🗺️ 路线图
 
 | 阶段 | 目标 | 状态 |
 |------|------|------|
-| 第 1 周 | Spec 驱动表单 + 表格渲染，必填校验 | ✅ 完成 |
-| 第 2 周 | 对接真实 API，提交数据到后端 | 🔲 计划中 |
-| 第 3 周 | AI 对话生成 Spec（你说需求，AI 写配置） | 🔲 计划中 |
-| 第 4 周 | 封装为可复用库，在真实项目中落地 | 🔲 计划中 |
+| 第 1 周 | 原生实现：基于配置驱动的基础表单与表格 | ✅ 完成 (main分支) |
+| **第 2 周** | **架构升级：引入 Element Plus，实现动态组件映射 (componentMap)，分离渲染器结构** | ✅ **当前进度** |
+| 第 3 周 | 加入表单校验（规则配置化）与初探 AI 生成 Spec | 🔲 计划中 |
+| 第 4 周 | 封装为可供生产环境复用的标准库 | 🔲 计划中 |
 
 ---
 
-## 技术栈
+## 🛠️ 技术栈
 
-- **Vue 3** + `<script setup>` Composition API
-- **TypeScript** 全量类型覆盖
-- **Vite** 构建与开发服务器
-- 原生 **CSS Variables** 设计系统，自动适配深色模式
+- **Vue 3** + Composition API
+- **TypeScript** 
+- **Element Plus** (UI 组件底座)
+- **Vite** 

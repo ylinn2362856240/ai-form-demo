@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import DemoPage from './pages/DemoPage.vue'
+import Demo from './pages/Demo.vue'
 </script>
 
 <template>
-  <DemoPage />
+  <Demo />
 </template>
