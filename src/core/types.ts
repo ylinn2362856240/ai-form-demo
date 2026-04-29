@@ -12,16 +12,27 @@ export interface FieldOption {
   value: string | number
 }
 
+// 校验规则
+export interface ValidationRule {
+  required?: boolean
+  message?: string
+  min?: number
+  max?: number
+  pattern?: string | RegExp
+  trigger?: 'blur' | 'change'
+}
+
 // 单个表单字段描述
 export interface FormField {
-  field: string           // 绑定的数据字段名
+  model: string           // 绑定的数据字段名 (替换 field)
   label: string           // 显示标签
   type: FieldType         // 渲染组件类型
-  required?: boolean      // 是否必填
+  rules?: ValidationRule[] // 校验规则
+  default?: any           // 默认值
   placeholder?: string    // 占位符
   options?: FieldOption[] // select 类型的选项
-  min?: number            // number 类型的最小值
-  max?: number            // number 类型的最大值
+  min?: number            // number 类型的最小值 (legacy)
+  max?: number            // number 类型的最大值 (legacy)
   rows?: number           // textarea 的行数
 }
 
