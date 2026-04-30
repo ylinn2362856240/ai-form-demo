@@ -22,7 +22,8 @@ const rules = computed(() => buildRules(props.schema))
 const formRef = ref<FormInstance>()
 
 defineExpose({
-  validate: () => formRef.value?.validate()
+  validate: () => formRef.value?.validate(),
+  clearValidate: () => formRef.value?.clearValidate()
 })
 </script>
 

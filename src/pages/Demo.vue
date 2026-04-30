@@ -1,46 +1,49 @@
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, nextTick } from 'vue'
 import { parseSpec } from '@/core/parser'
 import { initFormData } from '@/core/initFormData'
-import { generateSpecByText } from '@/core/aiGenerator'
+import { generateByAI } from '@/api/ai'
 import FormRenderer from '@/components/form/FormRenderer.vue'
 import TableRenderer from '@/components/table/TableRenderer.vue'
 import { spec as initialSpec } from '@/spec/demoSpec'
 import { ElMessage } from 'element-plus'
 
-// 1. 响应式 Spec
+// 1. 响应式 Spec 解析
 const currentSpec = ref(initialSpec)
-// 由于 parseSpec 只是简单的解构，我们这里用 computed 或者直接在 generate 时处理
 const form = ref(parseSpec(currentSpec.value).form)
 const table = ref(parseSpec(currentSpec.value).table)
 
-// 2. 初始化数据（使用 initFormData）
+// 2. 初始化数据
 const formData = ref(initFormData(form.value))
 const tableData = reactive<any[]>([])
 
 // 3. AI 生成逻辑
 const aiInput = ref('')
 const isAiLoading = ref(false)
-const handleAiGenerate = () => {
+
+const handleAiGenerate = async () => {
   if (!aiInput.value.trim()) return
   
   isAiLoading.value = true
-  // 模拟 AI 思考过程
-  setTimeout(() => {
-    const newSpec = generateSpecByText(aiInput.value)
-    // 更新当前 Spec 和解析出的 schema
+  try {
+    // 调用真实后端接口
+    const newSpec = await generateByAI(aiInput.value)
+    
+    // 更新当前页面 schema
     const parsed = parseSpec(newSpec)
     form.value = parsed.form
-    // 如果 AI 返回了表格配置就更新，否则保留原样
     if (parsed.table && parsed.table.length > 0) {
       table.value = parsed.table
     }
     
-    // 重新初始化数据
+    // 重新初始化数据对象
     formData.value = initFormData(form.value)
+    ElMessage.success('AI 已成功生成 Spec')
+  } catch (error) {
+    ElMessage.error('AI 生成失败，请检查后端服务是否启动')
+  } finally {
     isAiLoading.value = false
-    ElMessage.success('Spec 已根据描述更新')
-  }, 800)
+  }
 }
 
 // 4. 表单引用与提交校验
@@ -52,12 +55,17 @@ const handleSubmit = async () => {
     // 调用子组件暴露的校验方法
     await formRendererRef.value.validate()
     
-    // 校验通过
+    // 校验通过：保存数据
     tableData.push(JSON.parse(JSON.stringify(formData.value)))
     ElMessage.success('添加成功')
     
     // 重置表单为初始值
     formData.value = initFormData(form.value)
+    
+    // 重点：在下一帧清空校验信息，防止重置后的空值触发校验提示
+    nextTick(() => {
+      formRendererRef.value?.clearValidate()
+    })
   } catch (error) {
     ElMessage.error('请完善表单信息')
   }
@@ -67,8 +75,8 @@ const handleSubmit = async () => {
 <template>
   <div class="demo-container">
     <div class="header-section">
-      <h2>第3周：AI 驱动的配置化表单</h2>
-      <p class="subtitle">校验配置化 | 自动初始化 | AI 接入感</p>
+      <h2>第4周：FastAPI + 真 AI 链路打通</h2>
+      <p class="subtitle">自然语言解析 | 后端 Spec 生成 | 动态 UI 渲染</p>
     </div>
 
     <!-- AI 助手入口 -->
@@ -76,7 +84,7 @@ const handleSubmit = async () => {
       <div class="ai-input-wrap">
         <el-input 
           v-model="aiInput" 
-          placeholder="试试输入：生成一个用户信息表单..." 
+          placeholder="试试输入：生成一个请假申请单..." 
           @keyup.enter="handleAiGenerate"
         >
           <template #prefix>✨</template>
