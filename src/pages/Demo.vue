@@ -22,6 +22,19 @@ const aiInput = ref('')
 const isAiLoading = ref(false)
 const lastSourceIsAi = ref<boolean | null>(null)
 
+// 示例提示词
+const suggestionTags = [
+  { label: '请假申请单', value: '生成一个请假申请单，包含姓名、原因和日期' },
+  { label: '商品入库', value: '帮我做一个商品入库登记，需要名称、价格、数量和备注' },
+  { label: '员工登记', value: '我需要一个员工注册表，包含姓名、年龄、性别和手机号' },
+  { label: '自定义业务', value: '做一个带有详细地址和入职日期的业务表单' }
+]
+
+const handleSuggestionClick = (val: string) => {
+  aiInput.value = val
+  handleAiGenerate()
+}
+
 const handleAiGenerate = async () => {
   if (!aiInput.value.trim()) return
   
@@ -114,6 +127,22 @@ const handleSubmit = async () => {
           AI 生成 Spec
         </el-button>
       </div>
+      
+      <!-- 新增：提示词示例 -->
+      <div class="ai-suggestions">
+        <span class="suggestion-label">推荐尝试：</span>
+        <el-tag
+          v-for="tag in suggestionTags"
+          :key="tag.label"
+          class="suggestion-tag"
+          size="small"
+          effect="light"
+          round
+          @click="handleSuggestionClick(tag.value)"
+        >
+          {{ tag.label }}
+        </el-tag>
+      </div>
     </el-card>
     
     <el-row :gutter="20" class="main-content">
@@ -185,6 +214,32 @@ const handleSubmit = async () => {
 .ai-input-wrap {
   display: flex;
   gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ai-suggestions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.suggestion-label {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.suggestion-tag {
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.suggestion-tag:hover {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
 }
 
 .main-content {
