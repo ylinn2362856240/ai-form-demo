@@ -20,6 +20,7 @@ const tableData = reactive<any[]>([])
 // 3. AI 生成逻辑
 const aiInput = ref('')
 const isAiLoading = ref(false)
+const lastSourceIsAi = ref<boolean | null>(null)
 
 const handleAiGenerate = async () => {
   if (!aiInput.value.trim()) return
@@ -27,20 +28,31 @@ const handleAiGenerate = async () => {
   isAiLoading.value = true
   try {
     // 调用真实后端接口
-    const newSpec = await generateByAI(aiInput.value)
+    const result = await generateByAI(aiInput.value)
     
     // 更新当前页面 schema
-    const parsed = parseSpec(newSpec)
+    const parsed = parseSpec(result.spec)
     form.value = parsed.form
     if (parsed.table && parsed.table.length > 0) {
       table.value = parsed.table
     }
     
+    // 记录来源
+    lastSourceIsAi.value = result.isAi
+    
     // 重新初始化数据对象
     formData.value = initFormData(form.value)
-    ElMessage.success('AI 已成功生成 Spec')
-  } catch (error) {
-    ElMessage.error('AI 生成失败，请检查后端服务是否启动')
+
+    // 重点：在下一帧清空校验信息，防止新生成的 Spec 立即触发校验提示
+    nextTick(() => {
+      formRendererRef.value?.clearValidate()
+    })
+
+    const sourceText = result.isAi ? '真实 AI' : 'Mock 模拟'
+    ElMessage.success(`AI 已成功生成 Spec (${sourceText})`)
+  } catch (error: any) {
+    // NOTE: 这里的 error 已经过 api/ai.ts 包装，包含友好的中文提示
+    ElMessage.error(error.message || 'AI 生成失败，请稍后重试')
   } finally {
     isAiLoading.value = false
   }
@@ -75,8 +87,8 @@ const handleSubmit = async () => {
 <template>
   <div class="demo-container">
     <div class="header-section">
-      <h2>第4周：FastAPI + 真 AI 链路打通</h2>
-      <p class="subtitle">自然语言解析 | 后端 Spec 生成 | 动态 UI 渲染</p>
+      <h2>第5周：真 AI 深度驱动与业务赋能</h2>
+      <p class="subtitle">自然语言解析 | 动态表单联动 | 复杂业务场景支持</p>
     </div>
 
     <!-- AI 助手入口 -->
@@ -88,6 +100,11 @@ const handleSubmit = async () => {
           @keyup.enter="handleAiGenerate"
         >
           <template #prefix>✨</template>
+          <template #suffix v-if="lastSourceIsAi !== null">
+            <el-tag :type="lastSourceIsAi ? 'success' : 'info'" size="small" effect="plain" class="source-tag">
+              {{ lastSourceIsAi ? 'Real AI' : 'Mock Mode' }}
+            </el-tag>
+          </template>
         </el-input>
         <el-button 
           type="primary" 

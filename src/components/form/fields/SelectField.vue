@@ -11,6 +11,7 @@ defineEmits(['update:modelValue'])
 <template>
   <el-select
     :model-value="modelValue"
+    v-bind="$attrs"
     @update:modelValue="$emit('update:modelValue', $event)"
   >
     <el-option

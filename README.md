@@ -1,38 +1,37 @@
-# AI Form Demo - 配置驱动表单引擎 (第四周演进)
+# AI Form Engine - 高级配置驱动 UI 引擎
 
-> **从“本地原型”到“全链路真 AI 驱动”**
->
-> 这是一个基于 Vue 3 + FastAPI + 大模型（LLM）的动态 UI 生成引擎。
-> **核心理念**：通过自然语言描述，实时生成符合业务逻辑的 Spec 配置，并自动驱动前端渲染。
-> **最新进展**：打通了 **Vue 3 <-> FastAPI <-> LLM** 的全链路，实现了真正的“言出法随”式页面构建。
+> **从“本地原型”走向“工业级工程化”**
+> 
+> 本项目是一个基于 **Vue 3 + FastAPI + 大模型 (LLM)** 的动态 UI 生成引擎。通过自然语言描述，系统能够实时生成业务 Spec 并自动驱动前端渲染。
 
 ---
 
-## ✨ 第四周全新特性
+## 🛠️ 技术演进状态
 
-### 1. 🚀 FastAPI 后端集成 (Backend Powered)
-引入了 Python 后端作为 AI 调度中枢。相比之前的纯前端模拟，现在的架构更符合工业标准：
-- **安全性**：API Key 存储在后端，杜绝前端泄露风险。
-- **高性能**：基于 FastAPI 的异步处理能力，快速响应 AI 生成请求。
-- **跨域支持**：内置 CORS 方案，与 Vite 开发环境无缝对接。
+目前项目正处于从 **第三周 (Mock 阶段)** 向 **第五周 (全自动化 AI 阶段)** 过渡的关键期。
 
-### 2. 🤖 真 AI 全链路打通 (Full-Stack AI Flow)
-系统现在支持真正的“自然语言 -> UI”转化：
-- **语义理解**：利用大模型解析用户输入的模糊需求（如“帮我做一个员工请假单”）。
-- **结构化输出**：通过严格的 Prompt Engineering 强制 AI 返回符合项目规范的 JSON Spec。
-- **自动渲染**：前端接收到后端返回的 Spec 后，瞬间完成表单与表格的重构。
+### 📅 第 4 周：工程化基座与稳定性优化 (当前进度)
+本周核心目标是打通前后端物理链路，并解决工程实践中的“最后一公里”体验问题：
+- **后端架构落成**：基于 FastAPI 搭建了高性能异步后端，实现了 API Key 的安全隔离与调度。
+- **稳定性修复**：彻底解决了由于代码引用错误导致的后端启动死循环问题，确保服务 7x24 稳定。
+- **体验细节打磨**：
+  - 优化了“接口返回触发校验”的逻辑，通过 `nextTick` 与 `clearValidate` 确保新生成表单的纯净。
+  - 完善了前后端跨域 (CORS) 策略，支持 Vite 开发环境无缝联调。
 
-### 3. 🛡️ 智能化容错与 Mock
-为了保证开发体验，后端实现了**智能 Mock 兜底**。在没有 API Key 或网络环境受限时，系统会基于关键词匹配自动模拟 AI 生成逻辑，确保“产品/用户/反馈”等核心场景依然可用。
+### 🚀 第 5 周：真 AI 深度驱动与业务赋能 (下周预告)
+*注：此部分为原第四周进阶目标，现已升级为第五周核心里程碑。*
+- **全链路真 AI 闭环**：弃用关键词匹配，实现基于 LLM 语义理解的 100% 自动化 Spec 生成。
+- **复杂联动支持**：支持表单项之间的隐藏/显示、校验逻辑动态关联。
+- **业务场景扩充**：预置更多金融、审批流等复杂业务组件。
 
 ---
 
-## 🏗️ 核心架构图
+## 🏗️ 核心架构
 
 ```mermaid
 graph LR
-A[Vue 前端] -- "POST /generate" --> B(FastAPI 后端)
-B -- "Structured Prompt" --> C{LLM / Mock}
+A[Vue 3 前端] -- "POST /generate" --> B(FastAPI 后端)
+B -- "Structured Prompt" --> C{LLM / Intelligent Mock}
 C -- "JSON Spec" --> B
 B -- "Spec Data" --> A
 A -- "Component Map" --> D[动态渲染 UI]
@@ -42,64 +41,49 @@ A -- "Component Map" --> D[动态渲染 UI]
 
 ## 📂 项目结构
 
-```
+```text
 ai-form-demo/
-├─ backend/                 # 🐍 Python 后端
-│  ├─ main.py               # FastAPI 入口与路由配置
+├─ backend/                 # 🐍 Python 后端 (FastAPI)
+│  ├─ main.py               # 服务入口：处理路由、CORS 与生命周期
 │  └─ ai/
-│     ├─ llm.py             # 大模型调用逻辑与智能 Mock
-│     └─ prompt.py          # 核心 Prompt 模板
-│
-├─ src/                     # ⚡ 前端源码
-│  ├─ api/
-│  │  └─ ai.ts              # 后端接口对接层
-│  ├─ components/
-│  │  ├─ form/
-│  │  │  ├─ FormRenderer.vue # 核心表单渲染器
-│  │  │  └─ fields/          # 基础组件库
-│  └─ core/
-│     ├─ parser.ts          # Spec 解析器
-│     ├─ initFormData.ts    # 自动化数据流工具
-│     └─ renderer.ts        # 动态组件调度器
-│
-└─ spec/                    # 📝 Spec 配置定义
+│     ├─ llm.py             # AI 核心：LLM 调用与智能 Mock 切换
+│     └─ prompt.py          # 提示词工程：定义 JSON Spec 生成规范
+├─ src/                     # ⚡ 前端源码 (Vue 3)
+│  ├─ api/ai.ts              # API 通讯层
+│  ├─ core/                  # 引擎核心：解析器、数据流初始化、渲染调度
+│  └─ pages/Demo.vue         # 实验室页面：自然语言生成演示
+└─ spec/                    # 📝 Spec 标准定义
 ```
 
 ---
 
-## 🚀 快速上手
+## 🚀 快速启动
 
-### 1. 启动后端服务器
+### 1. 后端 (Python 3.10+)
 ```bash
-# 进入项目根目录
-pip install fastapi uvicorn openai
-python backend/main.py
+cd backend
+pip install -r requirements.txt
+python main.py
 ```
-后端将运行在 `http://localhost:8000`。
+*后端默认运行在：http://localhost:8000*
 
-### 2. 启动前端项目
+### 2. 前端 (Node 18+)
 ```bash
 npm install
 npm run dev
 ```
-访问页面并在 AI 助手输入框中输入：“生成一个带有商品名称和单价的订单表”，见证 AI 生成的魅力！
+*前端默认运行在：http://localhost:5173 (若端口占用则顺延至 5174)*
 
 ---
 
-## 🗺️ 路线图
+## 🗺️ 路线图 (Roadmap)
 
-| 阶段 | 目标 | 状态 |
-|------|------|------|
-| 第 1 周 | 原生实现：基于配置驱动的基础表单与表格 | ✅ 完成 |
-| 第 2 周 | 架构升级：引入 Element Plus，分离渲染器结构 | ✅ 完成 |
-| 第 3 周 | 智能化原型：表单校验配置化、数据流自动化及 Mock AI 助手 | ✅ 完成 |
-| **第 4 周** | **真 AI 全链路打通：搭建 FastAPI 后端，实现全流程 Spec 实时生成** | ✅ **当前进度** |
-| 第 5 周 | AI 稳定性优化、支持复杂联动与更多组件类型 | 🔲 计划中 |
+| 周次 | 阶段 | 核心任务 | 状态 |
+|:---:|:---|:---|:---:|
+| **W1** | 基础原型 | 配置驱动表单/表格基础渲染 | ✅ |
+| **W2** | UI 升级 | 集成 Element Plus，组件解耦 | ✅ |
+| **W3** | 智能化 | 表单校验配置化，初版 Mock AI 助手 | ✅ |
+| **W4** | **工程化** | **FastAPI 后端集成，修复启动死循环，优化校验体验** | 🟡 **进行中** |
+| **W5** | **AI 闭环** | **全流程 LLM 动态生成，支持复杂组件联动** | ⏳ 计划 |
 
 ---
-
-## 🛠️ 技术栈
-
-- **前端**：Vue 3 + TypeScript + Element Plus + Vite
-- **后端**：Python 3.10+ + FastAPI + Uvicorn
-- **AI**：OpenAI / DeepSeek (兼容 OpenAI 协议)

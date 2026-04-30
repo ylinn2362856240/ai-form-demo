@@ -1,6 +1,7 @@
 import InputField from '@/components/form/fields/InputField.vue'
 import NumberField from '@/components/form/fields/NumberField.vue'
 import SelectField from '@/components/form/fields/SelectField.vue'
+import DateField from '@/components/form/fields/DateField.vue'
 import type { Component } from 'vue'
 
 // 核心机制🔥：把“配置”映射成“组件”
@@ -8,5 +9,6 @@ import type { Component } from 'vue'
 export const componentMap: Record<string, Component> = {
   input: InputField,
   number: NumberField,
-  select: SelectField
+  select: SelectField,
+  date: DateField
 }

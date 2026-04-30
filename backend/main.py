@@ -19,13 +19,14 @@ class GenerateRequest(BaseModel):
 
 @app.post("/generate")
 async def generate(req: GenerateRequest):
-    spec = generate_spec(req.text)
+    spec, is_ai = generate_spec(req.text)
     return {
         "success": True,
+        "is_ai": is_ai,
         "data": spec
     }
 
 if __name__ == "__main__":
     import uvicorn
-    # 启动服务器
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # 启动服务器 (开启 reload 以便代码修改后自动重启)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

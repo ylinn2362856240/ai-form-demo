@@ -10,7 +10,7 @@ def build_prompt(user_text: str):
 {{
   "form": [
     {{
-      "type": "input | number | select",
+      "type": "input | number | select | date",
       "label": "字段显示名称",
       "model": "字段在数据对象中的 key",
       "placeholder": "可选的提示词",
@@ -19,7 +19,8 @@ def build_prompt(user_text: str):
       ],
       "options": [ 
         {{ "label": "选项名", "value": "值" }} 
-      ] // 仅在 type 为 select 时需要
+      ], // 仅在 type 为 select 时需要
+      "visible": "model.someField === 'someValue'" // 可选：动态显示逻辑表达式
     }}
   ],
   "table": [
@@ -34,6 +35,11 @@ def build_prompt(user_text: str):
 - input: 普通文本输入
 - number: 数字输入
 - select: 下拉选择（必须提供 options）
+- date: 日期选择器
+
+### 联动逻辑说明：
+如果你认为某个字段应该在特定条件下才显示，请在 `visible` 字段中填写一个简单的 JavaScript 表达式字符串（使用 `model` 作为数据引用对象）。
+例如：用户提到“如果是请假，则显示理由”，则理由字段应包含 `"visible": "model.type === 'leave'"`。
 
 用户需求：
 {user_text}

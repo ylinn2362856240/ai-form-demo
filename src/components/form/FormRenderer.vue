@@ -29,7 +29,7 @@ defineExpose({
 
 <template>
   <!-- 动态组件渲染容器 -->
-  <el-form ref="formRef" :model="model" :rules="rules" label-width="100px">
+  <el-form ref="formRef" :model="model" :rules="rules" label-width="100px" :validate-on-rule-change="false">
     <template v-for="item in schema" :key="item.model">
       <!-- 重点：使用 el-form-item 包裹，实现校验提示 -->
       <el-form-item :label="item.label" :prop="item.model">

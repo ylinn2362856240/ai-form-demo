@@ -10,6 +10,7 @@ defineEmits(['update:modelValue'])
 <template>
   <el-input
     :model-value="modelValue"
+    v-bind="$attrs"
     @update:modelValue="$emit('update:modelValue', $event)"
   />
 </template>
